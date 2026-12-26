@@ -1,0 +1,50 @@
+
+@base = http://localhost:8081
+
+### Sign up
+# @name alice
+POST {{base}}/users
+Content-Type: application/json
+
+{ "handle": "alice" }
+
+### Duplicate sign up
+# @name duplicate
+POST {{base}}/users
+Content-Type: application/json
+
+{ "handle": "alice" }
+
+### Bob2 signs up
+# @name bob2
+POST {{base}}/users
+Content-Type: application/json
+
+{ "handle": "bob2" }
+
+### Bob2 posts
+# @name bobPost
+POST {{base}}/posts
+Content-Type: application/json
+Authorization: Bearer {{bob2.response.body.$.token}}
+
+{ "body": "hello, murmur" }
+
+### Bob2 posts again
+# @name bobPost2
+POST {{base}}/posts
+Content-Type: application/json
+Authorization: Bearer {{bob2.response.body.$.token}}
+
+{ "body": "one sitting, one social network" }
+
+### A post without a token
+# @name anonymous
+POST {{base}}/posts
+Content-Type: application/json
+
+{ "body": "who am I?" }
+
+### Bob2's posts, newest first
+# @name list
+GET {{base}}/users/bob2/posts
